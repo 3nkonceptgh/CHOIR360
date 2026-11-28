@@ -17,8 +17,10 @@
   section's records.
 - **Suspended accounts, expired or revoked roles, suspended choirs or organisations** stop
   working at once: every check reads live data.
-- **The audit log** is append-only: a trigger refuses UPDATE, DELETE and TRUNCATE for
-  everyone, including the database owner.
+- **The audit log** is append-only for the app: no user of any role can change or delete an
+  entry, and a trigger refuses UPDATE, DELETE and TRUNCATE even for the database owner. It is
+  not tamper-proof against someone with full database access (the project owner, or anyone
+  holding the database password or a linked CLI): they could remove the trigger first.
 - **Escalation:** you can only create, edit, give or take away roles whose permissions you
   hold yourself in that scope. `patrons.export` and `welfare.export_restricted` are never in a
   built-in role; only a Super Administrator can put them in a custom role. The last Super
