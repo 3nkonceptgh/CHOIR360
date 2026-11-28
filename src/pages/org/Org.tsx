@@ -4,6 +4,7 @@ import { createContext, useContext, useState } from 'react'
 import { Link, Navigate, Outlet, useParams } from 'react-router-dom'
 import { AccessPanel } from '../../components/AccessPanel'
 import { AuditPanel } from '../../components/AuditPanel'
+import { PatronsPanel } from '../../components/PatronsPanel'
 import { Shell, type NavItem } from '../../components/Shell'
 import { Button, Card, EmptyState, ErrorNote, Loading, Modal, Notice, PageHeader, ReasonModal, Select, StatusBadge, Table, Td, TextArea, TextInput } from '../../components/ui'
 import { rows, rpc, useOptions } from '../../lib/api'
@@ -32,6 +33,7 @@ export function OrgLayout() {
     { to: base, label: 'Overview', end: true },
     { to: `${base}/choirs`, label: 'Choirs' },
   ]
+  if (can('patrons.view')) items.push({ to: `${base}/patrons`, label: 'Patrons' })
   if (can('roles.view')) items.push({ to: `${base}/access`, label: 'Roles and access' })
   if (can('audit.view')) items.push({ to: `${base}/audit`, label: 'Audit log' })
 
@@ -250,6 +252,18 @@ export function OrgAudit() {
     <>
       <PageHeader eyebrow="Organisation" title="Audit log" subtitle="Changes to the organisation and its choirs." />
       <AuditPanel orgId={org.id} />
+    </>
+  )
+}
+
+export function OrgPatrons() {
+  const { org, access } = useOrg()
+  const choirs = useQuery({ queryKey: ['org-choirs', org.id], queryFn: () => rows<ChoirRow[]>(supabase.from('choirs').select('id, name, slug, status, status_reason, created_at').eq('organisation_id', org.id).order('name')) })
+  if (!access.perms.includes('patrons.view')) return <EmptyState title="No access" />
+  return (
+    <>
+      <PageHeader eyebrow="Organisation" title="Patrons" subtitle="Every patron in the organisation, one record each however many choirs they support." />
+      <PatronsPanel level="organisation" scopeId={org.id} perms={access.perms} choirs={(choirs.data ?? []).map((c) => ({ id: c.id, name: c.name }))} />
     </>
   )
 }

@@ -14,7 +14,7 @@ export function Home() {
   if (!platform && !me.organisations.length && me.choirs.length === 1) return <Navigate to={`/app/c/${me.choirs[0].id}`} replace />
 
   return (
-    <Shell groups={[{ items: [{ to: '/app', label: 'My workspaces', end: true }, { to: '/app/account', label: 'My account' }] }]}>
+    <Shell groups={[{ items: [{ to: '/app', label: 'My workspaces', end: true }, { to: '/app/join', label: 'Join a choir' }, { to: '/app/account', label: 'My account' }] }]}>
       <PageHeader eyebrow="Welcome" title={me.profile.full_name ? `Hello, ${me.profile.full_name.split(' ')[0]}` : 'Hello'} subtitle="Choose where you want to work." />
       <div className="grid gap-6">
         {platform && (
@@ -47,7 +47,7 @@ export function Home() {
                   <Link to={`/app/c/${c.id}`} className="block rounded-lg border border-night/10 p-4 transition hover:border-accent/50 hover:shadow-sm">
                     <span className="font-display text-lg font-semibold">{c.name}</span>
                     <span className="block text-sm text-night/60">{c.organisation_name}</span>
-                    <span className="mt-2 flex flex-wrap gap-1 text-xs text-night/60">{c.roles.join(', ')}</span>
+                    <span className="mt-2 flex flex-wrap gap-1 text-xs text-night/60">{[...(c.membership_id ? ['Member'] : []), ...c.roles].join(', ')}</span>
                     {c.status !== 'active' && <StatusBadge status={c.status} />}
                   </Link>
                 </li>
@@ -58,7 +58,7 @@ export function Home() {
           !platform &&
           !me.organisations.length && (
             <EmptyState title="Your account is ready">
-              You do not have access to a choir yet. Ask your choir's secretary or administrator to give you access using your email, <strong>{me.profile.email}</strong>.
+              You do not have access to a choir yet. <Link to="/app/join" className="font-semibold text-accent">Find a choir and apply to join</Link>, or ask your choir's secretary to add you using your email, <strong>{me.profile.email}</strong>.
             </EmptyState>
           )
         )}

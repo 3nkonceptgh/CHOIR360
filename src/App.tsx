@@ -5,10 +5,13 @@ import { useSession } from './lib/session'
 import { supabaseConfigured } from './lib/supabase'
 import { AdminAccess, AdminAudit, AdminLayout, AdminOrganisations, AdminSettings, AdminUsers } from './pages/admin/Admin'
 import { Forgot, Login, ResetPassword, Signup } from './pages/Auth'
-import { ChoirAccess, ChoirAudit, ChoirDashboard, ChoirLayout, ChoirSections, ChoirSettings } from './pages/choir/Choir'
+import { ChoirAccess, ChoirAudit, ChoirDashboard, ChoirLayout, ChoirPatrons, ChoirSections, ChoirSettings } from './pages/choir/Choir'
+import { LeadershipPage } from './pages/choir/Leadership'
+import { MemberDetailPage, MemberImportPage, MembersPage } from './pages/choir/Members'
+import { ApplicationsPage, JoinChoirPage, JoinListPage, MyMembershipPage } from './pages/choir/People'
 import { Account, Home } from './pages/Home'
 import Landing from './pages/Landing'
-import { OrgAccess, OrgAudit, OrgChoirs, OrgLayout, OrgOverview } from './pages/org/Org'
+import { OrgAccess, OrgAudit, OrgChoirs, OrgLayout, OrgOverview, OrgPatrons } from './pages/org/Org'
 
 /** Signed-in area: waits for the session and the person's access before showing anything. */
 function RequireAuth({ children }: { children: ReactNode }) {
@@ -61,6 +64,8 @@ export default function App() {
       <Route path="/reset" element={<ResetPassword />} />
       <Route path="/app" element={<RequireAuth><Home /></RequireAuth>} />
       <Route path="/app/account" element={<RequireAuth><Account /></RequireAuth>} />
+      <Route path="/app/join" element={<RequireAuth><JoinListPage /></RequireAuth>} />
+      <Route path="/app/join/:choirId" element={<RequireAuth><JoinChoirPage /></RequireAuth>} />
       <Route path="/app/admin" element={<RequireAuth><AdminLayout /></RequireAuth>}>
         <Route index element={<AdminOrganisations />} />
         <Route path="users" element={<AdminUsers />} />
@@ -71,12 +76,20 @@ export default function App() {
       <Route path="/app/o/:orgId" element={<RequireAuth><OrgLayout /></RequireAuth>}>
         <Route index element={<OrgOverview />} />
         <Route path="choirs" element={<OrgChoirs />} />
+        <Route path="patrons" element={<OrgPatrons />} />
         <Route path="access" element={<OrgAccess />} />
         <Route path="audit" element={<OrgAudit />} />
       </Route>
       <Route path="/app/c/:choirId" element={<RequireAuth><ChoirLayout /></RequireAuth>}>
         <Route index element={<ChoirDashboard />} />
         <Route path="sections" element={<ChoirSections />} />
+        <Route path="me" element={<MyMembershipPage />} />
+        <Route path="members" element={<MembersPage />} />
+        <Route path="members/import" element={<MemberImportPage />} />
+        <Route path="members/:memberId" element={<MemberDetailPage />} />
+        <Route path="applications" element={<ApplicationsPage />} />
+        <Route path="leadership" element={<LeadershipPage />} />
+        <Route path="patrons" element={<ChoirPatrons />} />
         <Route path="access" element={<ChoirAccess />} />
         <Route path="audit" element={<ChoirAudit />} />
         <Route path="settings" element={<ChoirSettings />} />

@@ -10,6 +10,7 @@ export type ChoirAccess = {
   id: string; name: string; slug: string; status: string; logo_url: string
   organisation_id: string; organisation_name: string
   perms: string[]; section_perms: Record<string, string[]>; roles: string[]
+  membership_id: string | null
 }
 export type Me = {
   profile: Profile; is_super_admin: boolean; platform_perms: string[]

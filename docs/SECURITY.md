@@ -40,11 +40,32 @@ callable by signed-in users; each checks permissions itself) and
 `anon_security_definer_function_executable` for `is_super_admin()` and `my_grants()` (the
 public-settings policy evaluates them; for a visitor they return nothing).
 
+## People data (Phase 2)
+
+- Sensitive member details live in `member_private` (the member and holders of
+  `members.view_sensitive`) and officers' notes in `member_notes` (officers only, never the
+  member). Row Level Security cannot hide single columns, so sensitive data is kept in its
+  own tables.
+- Patron phone numbers live in `patron_phones` (`patrons.view_phone`). A choir sees only the
+  patrons affiliated with it; linking an organisation's existing patron needs the matching
+  name or phone, so record ids cannot be used to fish for records.
+- Exports (members, patrons) are audited, and so are refusals: a refused export returns
+  `{denied:true}` instead of raising an error, so the audit entry is not rolled back.
+- Member history and the audit log refuse UPDATE and DELETE.
+
+## Function access
+
+Every migration that adds functions re-applies one rule (see
+`20261129000004_function_grants.sql`): nobody may run a function by default; signed-in users
+may run functions whose names do not start with `_`; internal `_` functions are callable only
+by other functions; visitors may run only `is_super_admin()` and `my_grants()`.
+
 ## Tests
 
-`tests/phase1.sql` (128 checks) creates users, organisations and roles, acts as each person,
-checks what they can see and do, and rolls everything back. Run:
+`tests/phase1.sql` (128 checks) and `tests/phase2.sql` (110 checks) create users,
+organisations, choirs and records, act as each person, check what they can see and do, and
+roll everything back. Run:
 
 ```
-node scripts/run-db-tests.mjs tests/phase1.sql
+node scripts/run-db-tests.mjs tests/phase1.sql tests/phase2.sql
 ```

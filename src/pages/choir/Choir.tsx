@@ -4,6 +4,7 @@ import { createContext, useContext, useState } from 'react'
 import { Navigate, Outlet, useParams } from 'react-router-dom'
 import { AccessPanel } from '../../components/AccessPanel'
 import { AuditPanel } from '../../components/AuditPanel'
+import { PatronsPanel } from '../../components/PatronsPanel'
 import { Shell, type NavItem } from '../../components/Shell'
 import { Badge, Button, Card, Checkbox, EmptyState, ErrorNote, Loading, Modal, Notice, PageHeader, Select, Table, Td, TextArea, TextInput } from '../../components/ui'
 import { rows, rpc, useOptions } from '../../lib/api'
@@ -42,17 +43,24 @@ export function ChoirLayout() {
 
   const can = makeCan(access.perms, access.section_perms)
   const base = `/app/c/${choirId}`
+  const anySection = (k: string) => can(k) || Object.values(access.section_perms).some((l) => l.includes(k))
   const items: NavItem[] = [{ to: base, label: 'Dashboard', end: true }]
-  items.push({ to: `${base}/sections`, label: 'Sections' })
-  if (can('roles.view')) items.push({ to: `${base}/access`, label: 'Roles and access' })
-  if (can('audit.view')) items.push({ to: `${base}/audit`, label: 'Audit log' })
-  if (can('choirs.manage')) items.push({ to: `${base}/settings`, label: 'Choir settings' })
+  if (access.membership_id) items.push({ to: `${base}/me`, label: 'My membership' })
+  if (anySection('members.view')) items.push({ to: `${base}/members`, label: 'Members' })
+  if (can('members.approve')) items.push({ to: `${base}/applications`, label: 'Applications' })
+  items.push({ to: `${base}/leadership`, label: 'Leadership' })
+  if (can('patrons.view')) items.push({ to: `${base}/patrons`, label: 'Patrons' })
+  const admin: NavItem[] = []
+  if (anySection('members.view') || can('sections.manage')) admin.push({ to: `${base}/sections`, label: 'Sections' })
+  if (can('roles.view')) admin.push({ to: `${base}/access`, label: 'Roles and access' })
+  if (can('audit.view')) admin.push({ to: `${base}/audit`, label: 'Audit log' })
+  if (can('choirs.manage')) admin.push({ to: `${base}/settings`, label: 'Choir settings' })
   const others = me.choirs.length + me.organisations.length + (me.is_super_admin ? 1 : 0) > 1
 
   return (
     <Shell
       context={{ eyebrow: access.organisation_name, title: access.name }}
-      groups={[{ title: 'Choir', items }, ...(others ? [{ items: [{ to: '/app', label: 'All my workspaces', end: true }] }] : [])]}
+      groups={[{ title: 'Choir', items }, ...(admin.length ? [{ title: 'Administration', items: admin }] : []), ...(others ? [{ items: [{ to: '/app', label: 'All my workspaces', end: true }] }] : [])]}
     >
       {choir.isLoading || sections.isLoading ? (
         <Loading />
@@ -83,14 +91,14 @@ export function ChoirDashboard() {
       <PageHeader eyebrow="Dashboard" title={choir.name} subtitle={choir.description || undefined} />
       <div className="grid gap-6 md:grid-cols-3">
         <Card title="Your roles here">
-          {access.roles.length ? (
+          {access.roles.length || access.membership_id ? (
             <ul className="space-y-1 text-sm">
-              {access.roles.map((r) => (
+              {[...(access.membership_id ? ['Member'] : []), ...access.roles].map((r) => (
                 <li key={r}>{r}</li>
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-night/65">Member</p>
+            <p className="text-sm text-night/65">No role</p>
           )}
         </Card>
         <Card title="Sections">
@@ -119,7 +127,7 @@ export function ChoirDashboard() {
         </Card>
       </div>
       <div className="mt-6">
-        <Notice>Members, music, events, attendance and the other parts of CHOIR360 will appear here as each phase is added.</Notice>
+        <Notice>Music, events, attendance and the other parts of CHOIR360 will appear here as each phase is added.</Notice>
       </div>
     </>
   )
@@ -331,3 +339,14 @@ export function ChoirAudit() {
   )
 }
 
+
+export function ChoirPatrons() {
+  const { access, choir, can } = useChoir()
+  if (!can('patrons.view')) return <EmptyState title="No access" />
+  return (
+    <>
+      <PageHeader eyebrow="Choir" title="Patrons" subtitle="Supporters of the choir. Phone numbers, consent and exports each need their own permission." />
+      <PatronsPanel level="choir" scopeId={choir.id} perms={access.perms} />
+    </>
+  )
+}
