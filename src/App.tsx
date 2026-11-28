@@ -1,31 +1,87 @@
-import { Route, Routes } from 'react-router-dom'
+import type { ReactNode } from 'react'
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Button, ErrorNote, Loading } from './components/ui'
+import { useSession } from './lib/session'
 import { supabaseConfigured } from './lib/supabase'
+import { AdminAccess, AdminAudit, AdminLayout, AdminOrganisations, AdminSettings, AdminUsers } from './pages/admin/Admin'
+import { Forgot, Login, ResetPassword, Signup } from './pages/Auth'
+import { ChoirAccess, ChoirAudit, ChoirDashboard, ChoirLayout, ChoirSections, ChoirSettings } from './pages/choir/Choir'
+import { Account, Home } from './pages/Home'
+import Landing from './pages/Landing'
+import { OrgAccess, OrgAudit, OrgChoirs, OrgLayout, OrgOverview } from './pages/org/Org'
 
-function Home() {
+/** Signed-in area: waits for the session and the person's access before showing anything. */
+function RequireAuth({ children }: { children: ReactNode }) {
+  const { session, ready, me, meLoading, meError, signOut, refresh } = useSession()
+  const loc = useLocation()
+  if (!ready) return <Loading />
+  if (!session) return <Navigate to="/login" replace state={{ from: loc.pathname }} />
+  if (meLoading) return <div className="px-6"><Loading label="Opening your workspace" /></div>
+  if (meError || !me)
+    return (
+      <div className="mx-auto max-w-md px-4 py-20">
+        <ErrorNote error={meError ?? 'Could not load your account.'} />
+        <div className="mt-4 flex gap-2">
+          <Button onClick={() => refresh()}>Try again</Button>
+          <Button variant="secondary" onClick={signOut}>
+            Sign out
+          </Button>
+        </div>
+      </div>
+    )
+  return <>{children}</>
+}
+
+function NotFound() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-2xl flex-col justify-center px-4 py-16">
-      <p className="text-sm font-semibold uppercase tracking-widest text-accent">Choir management</p>
-      <h1 className="mt-2 font-display text-5xl font-bold text-night">CHOIR360</h1>
-      <div className="mt-4 h-px w-24 bg-brass" />
-      <p className="mt-6 text-lg leading-relaxed">
-        One place for choirs to manage members, music, events, attendance and finances.
-      </p>
-      <p
-        className={`mt-8 inline-flex w-fit items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium ${
-          supabaseConfigured ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-900'
-        }`}
-      >
-        <span className={`h-2 w-2 rounded-full ${supabaseConfigured ? 'bg-green-600' : 'bg-amber-500'}`} />
-        {supabaseConfigured ? 'Database connected' : 'Database not connected yet'}
-      </p>
-    </main>
+    <div className="mx-auto max-w-md px-4 py-24 text-center">
+      <h1 className="font-display text-4xl font-bold">Page not found</h1>
+      <p className="mt-3 text-night/70">The page you asked for does not exist, or you do not have access to it.</p>
+      <Link to="/app" className="mt-6 inline-block font-semibold text-accent">
+        Go to my workspaces
+      </Link>
+    </div>
   )
 }
 
 export default function App() {
+  if (!supabaseConfigured)
+    return (
+      <div className="mx-auto max-w-lg px-4 py-24">
+        <h1 className="font-display text-3xl font-bold">CHOIR360</h1>
+        <p className="mt-4">The database connection is not set up. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to the environment and rebuild.</p>
+      </div>
+    )
   return (
     <Routes>
-      <Route path="*" element={<Home />} />
+      <Route path="/" element={<Landing />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/signup" element={<Signup />} />
+      <Route path="/forgot" element={<Forgot />} />
+      <Route path="/reset" element={<ResetPassword />} />
+      <Route path="/app" element={<RequireAuth><Home /></RequireAuth>} />
+      <Route path="/app/account" element={<RequireAuth><Account /></RequireAuth>} />
+      <Route path="/app/admin" element={<RequireAuth><AdminLayout /></RequireAuth>}>
+        <Route index element={<AdminOrganisations />} />
+        <Route path="users" element={<AdminUsers />} />
+        <Route path="access" element={<AdminAccess />} />
+        <Route path="settings" element={<AdminSettings />} />
+        <Route path="audit" element={<AdminAudit />} />
+      </Route>
+      <Route path="/app/o/:orgId" element={<RequireAuth><OrgLayout /></RequireAuth>}>
+        <Route index element={<OrgOverview />} />
+        <Route path="choirs" element={<OrgChoirs />} />
+        <Route path="access" element={<OrgAccess />} />
+        <Route path="audit" element={<OrgAudit />} />
+      </Route>
+      <Route path="/app/c/:choirId" element={<RequireAuth><ChoirLayout /></RequireAuth>}>
+        <Route index element={<ChoirDashboard />} />
+        <Route path="sections" element={<ChoirSections />} />
+        <Route path="access" element={<ChoirAccess />} />
+        <Route path="audit" element={<ChoirAudit />} />
+        <Route path="settings" element={<ChoirSettings />} />
+      </Route>
+      <Route path="*" element={<NotFound />} />
     </Routes>
   )
 }

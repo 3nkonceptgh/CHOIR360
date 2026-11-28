@@ -1,11 +1,13 @@
-import { createClient } from '@supabase/supabase-js'
+import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
 
-/** True once the Supabase project URL and anon key are set in .env.local (or Netlify). */
+/** True once the Supabase project URL and publishable key are set (.env.local or Netlify). */
 export const supabaseConfigured = Boolean(url && anonKey)
 
-// The anon key is public by design: Row Level Security in the database decides
-// what each signed-in person may read or change. Never put the service_role key here.
-export const supabase = supabaseConfigured ? createClient(url!, anonKey!) : null
+// The publishable key is public by design: Row Level Security and the database functions
+// decide what each signed-in person may read or change. Never put a secret key here.
+export const supabase: SupabaseClient = supabaseConfigured
+  ? createClient(url!, anonKey!, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } })
+  : (null as unknown as SupabaseClient)
