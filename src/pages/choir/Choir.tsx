@@ -49,6 +49,8 @@ export function ChoirLayout() {
   if (access.membership_id) items.push({ to: `${base}/me`, label: 'My membership' })
   if (anySection('members.view')) items.push({ to: `${base}/members`, label: 'Members' })
   if (can('members.approve')) items.push({ to: `${base}/applications`, label: 'Applications' })
+  items.push({ to: `${base}/calendar`, label: 'Calendar' })
+  items.push({ to: `${base}/programmes`, label: 'Programmes' })
   items.push({ to: `${base}/leadership`, label: 'Leadership' })
   items.push({ to: `${base}/library`, label: 'Music library' })
   if (can('patrons.view')) items.push({ to: `${base}/patrons`, label: 'Patrons' })

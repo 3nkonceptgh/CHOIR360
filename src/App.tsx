@@ -6,6 +6,7 @@ import { supabaseConfigured } from './lib/supabase'
 import { AdminAccess, AdminAudit, AdminLayout, AdminLibrary, AdminOrganisations, AdminSettings, AdminSong, AdminUsers } from './pages/admin/Admin'
 import { Forgot, Login, ResetPassword, Signup } from './pages/Auth'
 import { ChoirAccess, ChoirAudit, ChoirDashboard, ChoirLayout, ChoirLibrary, ChoirPatrons, ChoirSections, ChoirSettings, ChoirSong } from './pages/choir/Choir'
+import { CalendarPage, EventPage, ProgrammePage, ProgrammesPage } from './pages/choir/Calendar'
 import { LeadershipPage } from './pages/choir/Leadership'
 import { MemberDetailPage, MemberImportPage, MembersPage } from './pages/choir/Members'
 import { ApplicationsPage, JoinChoirPage, JoinListPage, MyMembershipPage } from './pages/choir/People'
@@ -91,6 +92,10 @@ export default function App() {
         <Route path="members/:memberId" element={<MemberDetailPage />} />
         <Route path="applications" element={<ApplicationsPage />} />
         <Route path="leadership" element={<LeadershipPage />} />
+        <Route path="calendar" element={<CalendarPage />} />
+        <Route path="calendar/:eventId" element={<EventPage />} />
+        <Route path="programmes" element={<ProgrammesPage />} />
+        <Route path="programmes/:programmeId" element={<ProgrammePage />} />
         <Route path="patrons" element={<ChoirPatrons />} />
         <Route path="library" element={<ChoirLibrary />} />
         <Route path="library/:songId" element={<ChoirSong />} />
