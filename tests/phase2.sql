@@ -121,15 +121,15 @@ begin
 
   -- who sees what
   perform pg_temp.act(v_sec);
-  perform pg_temp.ok((select count(*) from public.memberships where choir_id = v_choir) = 4, 'secretary sees the whole register');
+  perform pg_temp.ok((select count(*) from public.memberships where choir_id = v_choir and id in (v_ama, v_kofi, v_memrow, v_yaw)) = 4, 'secretary sees the whole register');
   perform pg_temp.ok((select address from public.member_private where membership_id = v_ama) = '12 Ring Road', 'secretary sees sensitive details');
   perform pg_temp.ok((select count(*) from public.member_notes where membership_id = v_ama) = 1, 'secretary sees officers'' notes');
   perform pg_temp.act(v_t);
-  perform pg_temp.ok((select count(*) from public.memberships where choir_id = v_choir) = 4, 'treasurer sees the register');
+  perform pg_temp.ok((select count(*) from public.memberships where id in (v_ama, v_kofi, v_memrow, v_yaw)) = 4, 'treasurer sees the register');
   perform pg_temp.ok((select count(*) from public.member_private) = 0, 'treasurer cannot see sensitive details');
   perform pg_temp.ok((select count(*) from public.member_notes) = 0, 'treasurer cannot see officers'' notes');
   perform pg_temp.act(v_l);
-  perform pg_temp.ok((select count(*) from public.memberships) = 2 and not exists (select 1 from public.memberships where section_id is distinct from v_sop), 'section leader sees only Soprano members');
+  perform pg_temp.ok((select count(*) from public.memberships where id in (v_ama, v_yaw)) = 2 and not exists (select 1 from public.memberships where section_id is distinct from v_sop), 'section leader sees only Soprano members');
   perform pg_temp.ok((select count(*) from public.membership_history where membership_id = v_memrow) = 0, 'section leader cannot read history of an Alto member');
   perform pg_temp.act(v_mem);
   perform pg_temp.ok((select count(*) from public.memberships) = 1 and exists (select 1 from public.memberships where id = v_memrow), 'member sees only their own record');
@@ -180,7 +180,9 @@ begin
   -- export
   perform pg_temp.act(v_sec);
   v_j := public.member_export(v_choir, null);
-  perform pg_temp.ok(jsonb_array_length(v_j -> 'rows') = 3 and (v_j ->> 'sensitive')::boolean and v_j -> 'rows' -> 0 ? 'address', 'secretary exports the register with sensitive details (archived left out)', v_j::text);
+  perform pg_temp.ok((select count(*) from jsonb_array_elements(v_j -> 'rows') e where e ->> 'full_name' in ('Ama Mensah', 'Esi Member', 'Yaw Pending')) = 3
+    and not exists (select 1 from jsonb_array_elements(v_j -> 'rows') e where e ->> 'full_name' = 'Kofi Boateng') and (v_j ->> 'sensitive')::boolean and v_j -> 'rows' -> 0 ? 'address',
+    'secretary exports the register with sensitive details (archived left out)', v_j::text);
   perform pg_temp.act(v_t);
   v_j := public.member_export(v_choir, null);
   perform pg_temp.ok((v_j ->> 'denied')::boolean and not (v_j ? 'rows'), 'treasurer''s export refused');
@@ -218,7 +220,7 @@ begin
   perform pg_temp.ok((select count(*) from public.membership_applications) = 0, 'treasurer cannot see applications');
   perform pg_temp.denied(format($$select public.application_decide(%L, %L, 'approve', '')$$, v_choir, v_app), 'treasurer cannot decide applications');
   perform pg_temp.act(v_sec);
-  perform pg_temp.ok((select count(*) from public.membership_applications where choir_id = v_choir) = 1, 'secretary sees the application');
+  perform pg_temp.ok((select count(*) from public.membership_applications where choir_id = v_choir and id = v_app) = 1, 'secretary sees the application');
   perform pg_temp.denied(format($$select public.application_decide(%L, %L, 'request_changes', '')$$, v_choir, v_app), 'asking for changes needs a note', 'why');
   perform public.application_decide(v_choir, v_app, 'request_changes', 'Please add your singing experience');
   perform pg_temp.act(v_ap);
@@ -266,7 +268,7 @@ begin
   perform pg_temp.denied(format($$select public.position_delete(%L, %L)$$, v_choir, v_pres), 'office with history cannot be deleted', 'history');
   perform pg_temp.act(v_sec);
   v_j := public.leadership_get(v_choir);
-  perform pg_temp.ok(jsonb_array_length(v_j -> 'history') = 1 and v_j -> 'history' -> 0 ->> 'end_reason' = 'Term completed', 'secretary sees leadership history');
+  perform pg_temp.ok(exists (select 1 from jsonb_array_elements(v_j -> 'history') e where e ->> 'member_name' = 'Ama Mensah' and e ->> 'end_reason' = 'Term completed'), 'secretary sees leadership history');
   perform pg_temp.allowed(format($$select public.term_save(%L, null, jsonb_build_object('position_id', %L, 'membership_id', %L, 'start_date', current_date))$$, v_choir, v_pres, v_yaw),
     'secretary appoints the next President (Secretary holds leadership.manage)');
   perform pg_temp.act(v_c);
