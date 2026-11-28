@@ -3,9 +3,9 @@ import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Button, ErrorNote, Loading } from './components/ui'
 import { useSession } from './lib/session'
 import { supabaseConfigured } from './lib/supabase'
-import { AdminAccess, AdminAudit, AdminLayout, AdminOrganisations, AdminSettings, AdminUsers } from './pages/admin/Admin'
+import { AdminAccess, AdminAudit, AdminLayout, AdminLibrary, AdminOrganisations, AdminSettings, AdminSong, AdminUsers } from './pages/admin/Admin'
 import { Forgot, Login, ResetPassword, Signup } from './pages/Auth'
-import { ChoirAccess, ChoirAudit, ChoirDashboard, ChoirLayout, ChoirPatrons, ChoirSections, ChoirSettings } from './pages/choir/Choir'
+import { ChoirAccess, ChoirAudit, ChoirDashboard, ChoirLayout, ChoirLibrary, ChoirPatrons, ChoirSections, ChoirSettings, ChoirSong } from './pages/choir/Choir'
 import { LeadershipPage } from './pages/choir/Leadership'
 import { MemberDetailPage, MemberImportPage, MembersPage } from './pages/choir/Members'
 import { ApplicationsPage, JoinChoirPage, JoinListPage, MyMembershipPage } from './pages/choir/People'
@@ -69,6 +69,8 @@ export default function App() {
       <Route path="/app/admin" element={<RequireAuth><AdminLayout /></RequireAuth>}>
         <Route index element={<AdminOrganisations />} />
         <Route path="users" element={<AdminUsers />} />
+        <Route path="library" element={<AdminLibrary />} />
+        <Route path="library/:songId" element={<AdminSong />} />
         <Route path="access" element={<AdminAccess />} />
         <Route path="settings" element={<AdminSettings />} />
         <Route path="audit" element={<AdminAudit />} />
@@ -90,6 +92,8 @@ export default function App() {
         <Route path="applications" element={<ApplicationsPage />} />
         <Route path="leadership" element={<LeadershipPage />} />
         <Route path="patrons" element={<ChoirPatrons />} />
+        <Route path="library" element={<ChoirLibrary />} />
+        <Route path="library/:songId" element={<ChoirSong />} />
         <Route path="access" element={<ChoirAccess />} />
         <Route path="audit" element={<ChoirAudit />} />
         <Route path="settings" element={<ChoirSettings />} />

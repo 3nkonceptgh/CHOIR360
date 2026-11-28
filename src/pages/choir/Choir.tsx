@@ -4,6 +4,7 @@ import { createContext, useContext, useState } from 'react'
 import { Navigate, Outlet, useParams } from 'react-router-dom'
 import { AccessPanel } from '../../components/AccessPanel'
 import { AuditPanel } from '../../components/AuditPanel'
+import { LibraryPage, SongPage } from '../../components/Library'
 import { PatronsPanel } from '../../components/PatronsPanel'
 import { Shell, type NavItem } from '../../components/Shell'
 import { Badge, Button, Card, Checkbox, EmptyState, ErrorNote, Loading, Modal, Notice, PageHeader, Select, Table, Td, TextArea, TextInput } from '../../components/ui'
@@ -49,6 +50,7 @@ export function ChoirLayout() {
   if (anySection('members.view')) items.push({ to: `${base}/members`, label: 'Members' })
   if (can('members.approve')) items.push({ to: `${base}/applications`, label: 'Applications' })
   items.push({ to: `${base}/leadership`, label: 'Leadership' })
+  items.push({ to: `${base}/library`, label: 'Music library' })
   if (can('patrons.view')) items.push({ to: `${base}/patrons`, label: 'Patrons' })
   const admin: NavItem[] = []
   if (anySection('members.view') || can('sections.manage')) admin.push({ to: `${base}/sections`, label: 'Sections' })
@@ -349,4 +351,14 @@ export function ChoirPatrons() {
       <PatronsPanel level="choir" scopeId={choir.id} perms={access.perms} />
     </>
   )
+}
+
+export function ChoirLibrary() {
+  const { choir } = useChoir()
+  return <LibraryPage choirId={choir.id} base={`/app/c/${choir.id}/library`} />
+}
+
+export function ChoirSong() {
+  const { choir } = useChoir()
+  return <SongPage choirId={choir.id} base={`/app/c/${choir.id}/library`} />
 }

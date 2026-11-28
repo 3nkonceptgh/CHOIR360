@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import { Link, Navigate, Outlet } from 'react-router-dom'
 import { AccessPanel } from '../../components/AccessPanel'
 import { AuditPanel } from '../../components/AuditPanel'
+import { LibraryPage, SongPage } from '../../components/Library'
 import { Shell, type NavItem } from '../../components/Shell'
 import { Button, Card, EmptyState, ErrorNote, Loading, Modal, Notice, PageHeader, ReasonModal, Select, StatusBadge, Table, Td, TextArea, TextInput } from '../../components/ui'
 import { rows, rpc, useOptions, type Setting } from '../../lib/api'
@@ -25,6 +26,7 @@ export function AdminLayout() {
   if (!isSuper && !me.platform_perms.length) return <Navigate to="/app" replace />
   const items: NavItem[] = [{ to: '/app/admin', label: 'Organisations', end: true }]
   if (can('users.view')) items.push({ to: '/app/admin/users', label: 'User accounts' })
+  if (me.platform_perms.some((k) => k.startsWith('songs.'))) items.push({ to: '/app/admin/library', label: 'Song catalogue' })
   if (isSuper) items.push({ to: '/app/admin/access', label: 'Platform roles' })
   if (can('platform.settings')) items.push({ to: '/app/admin/settings', label: 'Settings' })
   if (isSuper) items.push({ to: '/app/admin/audit', label: 'Audit log' })
@@ -329,3 +331,6 @@ function SettingRow({ s }: { s: Setting }) {
     </form>
   )
 }
+
+export const AdminLibrary = () => <LibraryPage choirId={null} base="/app/admin/library" />
+export const AdminSong = () => <SongPage choirId={null} base="/app/admin/library" />
