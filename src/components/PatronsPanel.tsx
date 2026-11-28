@@ -20,6 +20,7 @@ const TYPES = ['individual', 'family', 'business', 'institution', 'foundation', 
 const CATEGORIES = ['Founding patron', 'Honorary patron', 'Benefactor', 'Sponsor', 'Institutional partner', 'Friend of the choir', 'Other']
 const CONSENT = ['not_recorded', 'given', 'other_basis', 'withdrawn']
 const METHODS = ['unspecified', 'phone', 'sms', 'whatsapp', 'email', 'none']
+const METHOD_LABEL: Record<string, string> = { unspecified: 'Not stated', phone: 'Phone call', sms: 'SMS', whatsapp: 'WhatsApp', email: 'Email', none: 'None' }
 
 export function PatronsPanel({ level, scopeId, perms, choirs = [] }: { level: 'choir' | 'organisation'; scopeId: string; perms: string[]; choirs?: { id: string; name: string }[] }) {
   const can = (k: string) => perms.includes(k)
@@ -76,7 +77,7 @@ export function PatronsPanel({ level, scopeId, perms, choirs = [] }: { level: 'c
           {can('patrons.archive') && <div className="flex items-end pb-2"><Checkbox label="Show archived" checked={showArchived} onChange={setShowArchived} /></div>}
         </div>
         <ErrorNote error={data.error} />
-        {data.isLoading ? <Loading /> : !list.length ? <EmptyState title="No patrons yet">Patrons are supporters of the choir: people, families, businesses or institutions. They are not members and need no login.</EmptyState> : (
+        {data.isLoading ? <Loading /> : !list.length ? <EmptyState title={data.data?.patrons.length ? (showArchived ? 'No archived patrons match' : 'No patrons match') : 'No patrons yet'}>Patrons are supporters of the choir: people, families, businesses or institutions. They are not members and need no login.</EmptyState> : (
           <Table head={['Patron', 'Type', can('patrons.view_phone') ? 'Phone' : 'Contact', 'Consent', '']}>
             {list.map((p) => (
               <tr key={p.id}>
@@ -184,7 +185,7 @@ function PatronDetail({ patron, phone, affs, level, scopeId, can, choirs, onChan
         <dt className="text-night/60">Email</dt><dd>{patron.email || '—'}</dd>
         {can('patrons.view_phone') && <><dt className="text-night/60">Phone</dt><dd>{[phone?.primary_phone, phone?.alternative_phone].filter(Boolean).join(' · ') || '—'}</dd></>}
         <dt className="text-night/60">Address</dt><dd className="whitespace-pre-line">{patron.address_text || '—'}</dd>
-        <dt className="text-night/60">Preferred contact</dt><dd>{statusLabel(patron.preferred_contact_method)}</dd>
+        <dt className="text-night/60">Preferred contact</dt><dd>{METHOD_LABEL[patron.preferred_contact_method]}</dd>
         <dt className="text-night/60">Consent</dt><dd>{statusLabel(patron.consent_status)}{patron.consent_source ? ` (${patron.consent_source})` : ''}{patron.consent_recorded_at ? `, recorded ${fmtDate(patron.consent_recorded_at)}` : ''} {patron.do_not_contact && <Badge tone="denied">Do not contact</Badge>}</dd>
         <dt className="text-night/60">Notes</dt><dd className="whitespace-pre-line">{patron.notes || '—'}</dd>
         <dt className="text-night/60">Supports</dt>
@@ -239,7 +240,7 @@ function ConsentForm({ patron, level, scopeId, onDone }: { patron: Patron; level
     }}>
       <Select label="Consent to be contacted" value={status} onChange={(e) => setStatus(e.target.value)} options={CONSENT.map((c) => ({ value: c, label: statusLabel(c) }))} />
       <TextInput label="How consent was given" maxLength={300} value={source} onChange={(e) => setSource(e.target.value)} placeholder='e.g. "Signed form, March 2026"' />
-      <Select label="Preferred way to contact" value={method} onChange={(e) => setMethod(e.target.value)} options={METHODS.map((c) => ({ value: c, label: statusLabel(c) }))} />
+      <Select label="Preferred way to contact" value={method} onChange={(e) => setMethod(e.target.value)} options={METHODS.map((c) => ({ value: c, label: METHOD_LABEL[c] }))} />
       <Checkbox label="Do not contact" hint="Left out of every contact list. Withdrawn consent always sets this." checked={dnc || status === 'withdrawn'} onChange={setDnc} />
       <ErrorNote error={error} />
       <div className="flex justify-end"><Button type="submit" busy={busy}>Save</Button></div>
