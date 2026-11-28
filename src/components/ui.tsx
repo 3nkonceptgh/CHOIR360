@@ -197,12 +197,17 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
   )
 }
 
-/** Responsive table: horizontal scroll inside its card, never the page. */
+/** Table on wide screens; on phones each row stacks, with its column names as labels. */
 export function Table({ head, children }: { head: ReactNode[]; children: ReactNode }) {
+  const id = `t${useId().replace(/[^a-zA-Z0-9]/g, '')}`
+  const labels = head
+    .map((h, i) => (i > 0 && typeof h === 'string' && h ? `#${id} td:nth-child(${i + 1}):not(:empty)::before{content:${JSON.stringify(`${h}: `)}}` : ''))
+    .join('')
   return (
     <div className="-mx-5 overflow-x-auto px-5">
-      <table className="w-full min-w-[560px] text-left text-sm">
-        <thead>
+      <style>{`@media (max-width:639px){#${id},#${id} tbody,#${id} tr,#${id} td{display:block}#${id} tr{padding:.75rem 0}#${id} td{padding:.15rem 0;text-align:left;white-space:normal}#${id} td:last-child{margin-top:.35rem}#${id} td::before{font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;opacity:.55}${labels}}`}</style>
+      <table id={id} className="w-full text-left text-sm sm:min-w-[560px]">
+        <thead className="max-sm:hidden">
           <tr className="border-b border-night/10 text-xs uppercase tracking-wide text-night/55">
             {head.map((h, i) => (
               <th key={i} className="py-2 pr-4 font-semibold">

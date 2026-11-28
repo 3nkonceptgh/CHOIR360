@@ -6,7 +6,7 @@ import { rows, rpc, type Level } from '../lib/api'
 import { fmtDate } from '../lib/format'
 import { useSession } from '../lib/session'
 import { supabase } from '../lib/supabase'
-import { Badge, Button, Card, Checkbox, EmptyState, ErrorNote, Loading, Modal, ReasonModal, Select, StatusBadge, Table, Tabs, Td, TextArea, TextInput } from './ui'
+import { Badge, Button, Card, Checkbox, EmptyState, ErrorNote, Loading, Modal, Notice, ReasonModal, Select, StatusBadge, Table, Tabs, Td, TextArea, TextInput } from './ui'
 
 type Role = { id: string; code: string; name: string; description: string; scope_level: Level; organisation_id: string | null; choir_id: string | null; is_system: boolean; status: string }
 type Perm = { key: string; level: Level; module: string; label: string; description: string; sort: number; explicit_only: boolean }
@@ -327,6 +327,9 @@ function RoleEditor({ role, level, scopeId, perms, isSuper, readOnly, onDone }: 
         }
       }}
     >
+      {role?.is_system && !readOnly && !isSuperRole && (
+        <Notice tone="warn">This is a built-in role. Changes here apply to everyone who holds it, in every choir and organisation.</Notice>
+      )}
       {isSuperRole ? (
         <p className="text-sm">The Platform Super Administrator always holds every permission.</p>
       ) : (

@@ -41,11 +41,10 @@ export function ChoirLayout() {
   if (!access) return <Navigate to="/app" replace />
 
   const can = makeCan(access.perms, access.section_perms)
-  const anySection = (k: string) => can(k) || Object.values(access.section_perms).some((l) => l.includes(k))
   const base = `/app/c/${choirId}`
   const items: NavItem[] = [{ to: base, label: 'Dashboard', end: true }]
   items.push({ to: `${base}/sections`, label: 'Sections' })
-  if (anySection('roles.view')) items.push({ to: `${base}/access`, label: 'Roles and access' })
+  if (can('roles.view')) items.push({ to: `${base}/access`, label: 'Roles and access' })
   if (can('audit.view')) items.push({ to: `${base}/audit`, label: 'Audit log' })
   if (can('choirs.manage')) items.push({ to: `${base}/settings`, label: 'Choir settings' })
   const others = me.choirs.length + me.organisations.length + (me.is_super_admin ? 1 : 0) > 1
@@ -219,11 +218,11 @@ export function ChoirSections() {
         {!sections.length ? (
           <EmptyState title="No sections yet" />
         ) : (
-          <Table head={['Order', 'Section', 'Type', 'Status', '']}>
+          <Table head={['Section', 'Order', 'Type', 'Status', '']}>
             {sections.map((s) => (
               <tr key={s.id}>
-                <Td className="text-night/50">{s.sort_order}</Td>
                 <Td className="font-medium">{s.name}</Td>
+                <Td className="text-night/50">{s.sort_order}</Td>
                 <Td>{s.section_type === 'voice' ? 'Voice part' : s.section_type === 'instrument' ? 'Instrumental' : 'Other'}</Td>
                 <Td>{s.active ? <Badge tone="active">Active</Badge> : <Badge tone="inactive">Inactive</Badge>}</Td>
                 <Td className="whitespace-nowrap text-right">
@@ -326,7 +325,7 @@ export function ChoirAudit() {
   if (!can('audit.view')) return <EmptyState title="No access" />
   return (
     <>
-      <PageHeader eyebrow="Choir" title="Audit log" subtitle="Every change in this choir: who, what and when. Entries can never be edited or deleted." />
+      <PageHeader eyebrow="Choir" title="Audit log" subtitle="Every change in this choir: who, what and when. Entries cannot be edited or deleted from the app." />
       <AuditPanel choirId={choir.id} />
     </>
   )

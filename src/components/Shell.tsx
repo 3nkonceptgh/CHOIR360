@@ -69,15 +69,10 @@ export function Shell({ context, groups, children }: { context?: { eyebrow: stri
     </div>
   )
 
-  const head = (
-    <div className="px-6 pt-6 pb-2">
-      <Brand light />
-      {context && (
-        <div className="mt-5 border-l-2 border-brass pl-3">
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-paper/45">{context.eyebrow}</p>
-          <p className="font-display text-base leading-tight font-semibold text-paper">{context.title}</p>
-        </div>
-      )}
+  const where = context && (
+    <div className="border-l-2 border-brass pl-3">
+      <p className="text-[11px] font-semibold uppercase tracking-widest text-paper/45">{context.eyebrow}</p>
+      <p className="font-display text-base leading-tight font-semibold text-paper">{context.title}</p>
     </div>
   )
 
@@ -85,21 +80,24 @@ export function Shell({ context, groups, children }: { context?: { eyebrow: stri
     <div className="min-h-screen lg:flex">
       {/* Desktop sidebar */}
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-night lg:flex">
-        {head}
+        <div className="flex flex-col gap-5 px-6 pt-6 pb-2">
+          <Brand light />
+          {where}
+        </div>
         {nav}
         {footer}
       </aside>
 
       {/* Phone top bar + drawer */}
-      <div className="sticky top-0 z-30 flex items-center justify-between bg-night px-4 py-3 lg:hidden">
+      <div className="sticky top-0 z-30 flex h-14 items-center justify-between bg-night px-4 lg:hidden">
         <Brand light />
         <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-label="Menu" className="rounded-lg px-3 py-1.5 text-sm font-semibold text-paper ring-1 ring-paper/30">
           {open ? 'Close' : 'Menu'}
         </button>
       </div>
       {open && (
-        <div className="fixed inset-0 top-[52px] z-20 flex flex-col bg-night lg:hidden">
-          {context && <div className="-mt-4">{head}</div>}
+        <div className="fixed inset-0 top-14 z-20 flex flex-col bg-night lg:hidden">
+          {where && <div className="px-6 pt-5 pb-1">{where}</div>}
           {nav}
           {footer}
         </div>

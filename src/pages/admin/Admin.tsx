@@ -237,7 +237,7 @@ export function AdminAccess() {
   const { perms } = usePlatform()
   return (
     <>
-      <PageHeader eyebrow="Platform" title="Platform roles" subtitle="Platform roles work at platform level only. Only the Super Administrator reaches into organisations and choirs. Built-in roles can be edited here by a Super Administrator." />
+      <PageHeader eyebrow="Platform" title="Platform roles" subtitle="Platform roles work at platform level only. Only the Super Administrator reaches into organisations and choirs. Built-in choir and organisation roles are edited from any choir's or organisation's Roles page, by a Super Administrator." />
       <AccessPanel level="platform" scopeId={null} perms={perms} />
     </>
   )
