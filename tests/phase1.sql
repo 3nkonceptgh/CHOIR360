@@ -96,6 +96,10 @@ begin
   select id into r_sec from public.roles where is_system and code = 'secretary';
   select id into r_lead from public.roles where is_system and code = 'section_leader';
 
+  -- Real Super Administrators are paused for the length of this (rolled-back) run, so the
+  -- "last Super Administrator" checks start from a known state.
+  update public.role_assignments set status = 'revoked' where role_id = r_super and status = 'active';
+
   insert into public.role_assignments (user_id, role_id, scope, organisation_id, choir_id, section_id, valid_until) values
     (v_s, r_super, 'platform', null, null, null, null),
     (v_o, r_org, 'organisation', v_org, null, null, null),
