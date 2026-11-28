@@ -1,0 +1,18 @@
+@import 'tailwindcss';
+
+/* "Rubric" design tokens, carried over from the Base44 CHOIR360 */
+@theme {
+  --color-paper: #f8f5ef;
+  --color-night: #1e1b3a;
+  --color-accent: #be3428;
+  --color-brass: #b08d57;
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+html,
+body {
+  background: var(--color-paper);
+  color: var(--color-night);
+  font-family: var(--font-sans);
+}
