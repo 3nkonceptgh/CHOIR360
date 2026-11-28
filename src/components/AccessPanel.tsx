@@ -213,6 +213,12 @@ function Roles({ level, scopeId, perms }: { level: Level; scopeId: string | null
   const isSuper = !!me?.is_super_admin
 
   const toggle = async (r: Role) => {
+    if (r.status === 'active') {
+      const msg = r.is_system
+        ? `Switch off the built-in role "${r.name}" for EVERY choir and organisation? Everyone holding it loses its permissions at once.`
+        : `Switch off "${r.name}"? Everyone holding it loses its permissions at once.`
+      if (!confirm(msg)) return
+    }
     await rpc('role_set_status', { p_id: r.id, p_status: r.status === 'active' ? 'inactive' : 'active' })
     qc.invalidateQueries({ queryKey: ['roles', level, scopeId] })
   }
