@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useSetting } from '../lib/api'
 import { useSession } from '../lib/session'
+import { Bell } from './Bell'
 
 export type NavItem = { to: string; label: string; end?: boolean }
 export type NavGroup = { title?: string; items: NavItem[] }
@@ -56,6 +57,7 @@ export function Shell({ context, groups, children }: { context?: { eyebrow: stri
 
   const footer = (
     <div className="border-t border-paper/10 px-4 py-4 text-sm">
+      <div className="-mx-3 mb-2"><Bell /></div>
       <p className="truncate font-semibold text-paper">{me?.profile.full_name || me?.profile.email}</p>
       <p className="truncate text-xs text-paper/50">{me?.profile.email}</p>
       <div className="mt-3 flex gap-3 text-xs">

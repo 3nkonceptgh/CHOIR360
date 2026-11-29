@@ -7,7 +7,10 @@ import { AdminAccess, AdminAudit, AdminLayout, AdminLibrary, AdminOrganisations,
 import { Forgot, Login, ResetPassword, Signup } from './pages/Auth'
 import { ChoirAccess, ChoirAudit, ChoirDashboard, ChoirLayout, ChoirLibrary, ChoirPatrons, ChoirSections, ChoirSettings, ChoirSong } from './pages/choir/Choir'
 import { CalendarPage, EventPage, ProgrammePage, ProgrammesPage } from './pages/choir/Calendar'
+import { AttendancePage, RegisterPage } from './pages/choir/Attendance'
 import { LeadershipPage } from './pages/choir/Leadership'
+import { DocumentPage, DocumentsPage, MeetingPage, MeetingsPage } from './pages/choir/Meetings'
+import { AnnouncementsPage, NotificationsPage } from './pages/choir/Notices'
 import { MemberDetailPage, MemberImportPage, MembersPage } from './pages/choir/Members'
 import { ApplicationsPage, JoinChoirPage, JoinListPage, MyMembershipPage } from './pages/choir/People'
 import { Account, Home } from './pages/Home'
@@ -65,6 +68,7 @@ export default function App() {
       <Route path="/reset" element={<ResetPassword />} />
       <Route path="/app" element={<RequireAuth><Home /></RequireAuth>} />
       <Route path="/app/account" element={<RequireAuth><Account /></RequireAuth>} />
+      <Route path="/app/notifications" element={<RequireAuth><NotificationsPage /></RequireAuth>} />
       <Route path="/app/join" element={<RequireAuth><JoinListPage /></RequireAuth>} />
       <Route path="/app/join/:choirId" element={<RequireAuth><JoinChoirPage /></RequireAuth>} />
       <Route path="/app/admin" element={<RequireAuth><AdminLayout /></RequireAuth>}>
@@ -92,6 +96,13 @@ export default function App() {
         <Route path="members/:memberId" element={<MemberDetailPage />} />
         <Route path="applications" element={<ApplicationsPage />} />
         <Route path="leadership" element={<LeadershipPage />} />
+        <Route path="announcements" element={<AnnouncementsPage />} />
+        <Route path="attendance" element={<AttendancePage />} />
+        <Route path="attendance/:registerId" element={<RegisterPage />} />
+        <Route path="meetings" element={<MeetingsPage />} />
+        <Route path="meetings/:meetingId" element={<MeetingPage />} />
+        <Route path="documents" element={<DocumentsPage />} />
+        <Route path="documents/:documentId" element={<DocumentPage />} />
         <Route path="calendar" element={<CalendarPage />} />
         <Route path="calendar/:eventId" element={<EventPage />} />
         <Route path="programmes" element={<ProgrammesPage />} />
