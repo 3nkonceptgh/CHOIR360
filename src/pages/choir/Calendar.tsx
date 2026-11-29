@@ -8,6 +8,7 @@ import { fmtDateTime } from '../../lib/format'
 import { supabase } from '../../lib/supabase'
 import { addMonths, dayLabel, inTz, monthLabel, whenLabel } from '../../lib/time'
 import { useChoir } from './Choir'
+import { CalendarLinkCard } from './Reports'
 
 export const EVENT_CATEGORIES = ['Rehearsal', 'Mass', 'Service', 'Concert', 'Wedding', 'Funeral', 'Meeting', 'Outreach', 'Social', 'Other']
 type Ev = {
@@ -108,6 +109,7 @@ export function CalendarPage() {
           </div>
         )}
       </Card>
+      <div className="mt-6"><CalendarLinkCard /></div>
       <Modal open={adding} onClose={() => setAdding(false)} title="Add event" wide>
         {adding && <EventForm onDone={() => setAdding(false)} />}
       </Modal>

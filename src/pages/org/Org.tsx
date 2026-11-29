@@ -11,6 +11,7 @@ import { rows, rpc, useOptions } from '../../lib/api'
 import { fmtDate } from '../../lib/format'
 import { useSession, type OrgAccess } from '../../lib/session'
 import { supabase } from '../../lib/supabase'
+import { ReportRunner, type ReportOut } from '../choir/Reports'
 
 export type Organisation = {
   id: string; name: string; slug: string; description: string; logo_url: string; timezone: string; default_currency: string
@@ -36,6 +37,7 @@ export function OrgLayout() {
   if (can('patrons.view')) items.push({ to: `${base}/patrons`, label: 'Patrons' })
   if (can('roles.view')) items.push({ to: `${base}/access`, label: 'Roles and access' })
   if (can('audit.view')) items.push({ to: `${base}/audit`, label: 'Audit log' })
+  if (can('dashboard.view')) items.push({ to: `${base}/reports`, label: 'Reports' })
 
   return (
     <Shell context={{ eyebrow: 'Organisation', title: access.name }} groups={[{ title: 'Organisation', items }, { items: [{ to: '/app', label: 'All my workspaces', end: true }] }]}>
@@ -264,6 +266,17 @@ export function OrgPatrons() {
     <>
       <PageHeader eyebrow="Organisation" title="Patrons" subtitle="Every patron in the organisation, one record each however many choirs they support." />
       <PatronsPanel level="organisation" scopeId={org.id} perms={access.perms} choirs={(choirs.data ?? []).map((c) => ({ id: c.id, name: c.name }))} />
+    </>
+  )
+}
+
+export function OrgReports() {
+  const { org, can } = useOrg()
+  return (
+    <>
+      <PageHeader eyebrow="Organisation" title="Reports" subtitle="Each choir at a glance. Every export is recorded." />
+      <ReportRunner title="Choirs overview" canExport={can('reports.export')} filename={`${org.slug}-choirs`}
+        run={(p) => rpc<ReportOut>('org_report_run', { p_org: org.id, p })} exportFn={(p) => rpc<ReportOut & { denied?: boolean }>('org_report_export', { p_org: org.id, p })} />
     </>
   )
 }

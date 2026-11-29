@@ -62,6 +62,7 @@ export function ChoirLayout() {
   if (['welfare.view_assigned', 'welfare.create', 'welfare.manage', 'welfare.approve_support'].some((k) => can(k))) items.push({ to: `${base}/welfare`, label: 'Welfare' })
   if (can('assets.view') || can('assets.manage')) items.push({ to: `${base}/assets`, label: 'Assets' })
   items.push({ to: `${base}/training`, label: 'Training' })
+  items.push({ to: `${base}/reports`, label: 'Reports' })
   const admin: NavItem[] = []
   if (anySection('members.view') || can('sections.manage')) admin.push({ to: `${base}/sections`, label: 'Sections' })
   if (can('roles.view')) admin.push({ to: `${base}/access`, label: 'Roles and access' })
@@ -92,56 +93,6 @@ export function ChoirLayout() {
         </Ctx.Provider>
       )}
     </Shell>
-  )
-}
-
-export function ChoirDashboard() {
-  const { access, choir, sections } = useChoir()
-  const active = sections.filter((s) => s.active)
-  return (
-    <>
-      <PageHeader eyebrow="Dashboard" title={choir.name} subtitle={choir.description || undefined} />
-      <div className="grid gap-6 md:grid-cols-3">
-        <Card title="Your roles here">
-          {access.roles.length || access.membership_id ? (
-            <ul className="space-y-1 text-sm">
-              {[...(access.membership_id ? ['Member'] : []), ...access.roles].map((r) => (
-                <li key={r}>{r}</li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-sm text-night/65">No role</p>
-          )}
-        </Card>
-        <Card title="Sections">
-          <p className="font-display text-4xl font-bold">{active.length}</p>
-          <p className="mt-1 text-sm text-night/65">{active.map((s) => s.name).join(', ') || 'None yet'}</p>
-        </Card>
-        <Card title="Choir">
-          <dl className="space-y-1 text-sm">
-            <div className="flex justify-between gap-2">
-              <dt className="text-night/60">Organisation</dt>
-              <dd className="text-right">{access.organisation_name}</dd>
-            </div>
-            <div className="flex justify-between gap-2">
-              <dt className="text-night/60">Timezone</dt>
-              <dd>{choir.timezone}</dd>
-            </div>
-            <div className="flex justify-between gap-2">
-              <dt className="text-night/60">Currency</dt>
-              <dd>{choir.currency}</dd>
-            </div>
-            <div className="flex justify-between gap-2">
-              <dt className="text-night/60">Applications</dt>
-              <dd>{choir.accepting_applications ? 'Open' : 'Closed'}</dd>
-            </div>
-          </dl>
-        </Card>
-      </div>
-      <div className="mt-6">
-        <Notice>Music, events, attendance and the other parts of CHOIR360 will appear here as each phase is added.</Notice>
-      </div>
-    </>
   )
 }
 

@@ -30,6 +30,7 @@ export function AdminLayout() {
   if (isSuper) items.push({ to: '/app/admin/access', label: 'Platform roles' })
   if (can('platform.settings')) items.push({ to: '/app/admin/settings', label: 'Settings' })
   if (isSuper) items.push({ to: '/app/admin/audit', label: 'Audit log' })
+  if (isSuper) items.push({ to: '/app/admin/system', label: 'System and backups' })
   return (
     <Shell context={{ eyebrow: 'Platform', title: 'Administration' }} groups={[{ title: 'Platform', items }, { items: [{ to: '/app', label: 'All my workspaces', end: true }] }]}>
       <Outlet />

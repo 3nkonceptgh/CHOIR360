@@ -24,6 +24,7 @@ npm run dev
 ## Folders
 
 - `src/` the app
+- `netlify/functions/` the calendar-link endpoint (`/calendar/<token>`)
 - `supabase/migrations/` database tables, security rules and functions (SQL), applied in order
 - `docs/` decisions, go-live notes
 
@@ -36,3 +37,6 @@ npm run dev
 5. Attendance, announcements, notifications, meetings, documents
 6. Finance, welfare, assets, training
 7. Reports, dashboards, exports, backups, calendar feed
+
+All seven phases are built. Before launch, see `docs/GO-LIVE.md`; for backups,
+`docs/BACKUP-RESTORE.md`; for how data is protected, `docs/SECURITY.md`.

@@ -38,7 +38,8 @@ Remaining warnings are by design:
 `authenticated_security_definer_function_executable` (the RPCs and access helpers must be
 callable by signed-in users; each checks permissions itself) and
 `anon_security_definer_function_executable` for `is_super_admin()` and `my_grants()` (the
-public-settings policy evaluates them; for a visitor they return nothing).
+public-settings policy evaluates them; for a visitor they return nothing) and
+`calendar_feed_events` (the calendar link; it returns nothing without a valid 64-character token).
 
 ## People data (Phase 2)
 
@@ -58,14 +59,32 @@ public-settings policy evaluates them; for a visitor they return nothing).
 Every migration that adds functions re-applies one rule (see
 `20261129000004_function_grants.sql`): nobody may run a function by default; signed-in users
 may run functions whose names do not start with `_`; internal `_` functions are callable only
-by other functions; visitors may run only `is_super_admin()` and `my_grants()`.
+by other functions; visitors may run only `is_super_admin()`, `my_grants()` and (since Phase 7)
+`calendar_feed_events(text)`. **Every new grants block must name all three.**
+
+## Phases 3 to 7
+
+- **Files** (song files, documents, finance receipts) are in private buckets. Opening one
+  needs a database check that writes a two-minute grant; only then can the browser ask for a
+  five-minute signed link. Restricted openings and refusals are audited.
+- **Finance:** the approver is never the recorder; approved entries are protected by a
+  trigger and corrected only by approved reversals.
+- **Welfare** tables have no read access at all from the browser. A case is visible only to
+  people named on it, and welfare permissions count only from roles held in that choir.
+  Emergency access (Super Administrator) is 24 hours, needs a reason, is audited and notifies
+  the case's officers.
+- **Calendar links:** the token is 64 random hex characters; only its SHA-256 is stored;
+  every fetch re-checks the owner is active and still in the choir; the feed holds only
+  published, cancelled and completed events.
+- **Backups and health checks** are Super Administrator only, recorded with a reason. A
+  backup contains everything, including confidential records (see `docs/BACKUP-RESTORE.md`).
 
 ## Tests
 
-`tests/phase1.sql` (128 checks) and `tests/phase2.sql` (110 checks) create users,
-organisations, choirs and records, act as each person, check what they can see and do, and
-roll everything back. Run:
+`tests/phase1.sql` … `tests/phase7.sql` (590 checks) create users, organisations, choirs and
+records, act as each person, check what they can see and do, and roll everything back. Run
+them all after every migration:
 
 ```
-node scripts/run-db-tests.mjs tests/phase1.sql tests/phase2.sql
+node scripts/run-db-tests.mjs tests/phase1.sql tests/phase2.sql tests/phase3.sql tests/phase4.sql tests/phase5.sql tests/phase6.sql tests/phase7.sql
 ```

@@ -5,12 +5,14 @@ import { useSession } from './lib/session'
 import { supabaseConfigured } from './lib/supabase'
 import { AdminAccess, AdminAudit, AdminLayout, AdminLibrary, AdminOrganisations, AdminSettings, AdminSong, AdminUsers } from './pages/admin/Admin'
 import { Forgot, Login, ResetPassword, Signup } from './pages/Auth'
-import { ChoirAccess, ChoirAudit, ChoirDashboard, ChoirLayout, ChoirLibrary, ChoirPatrons, ChoirSections, ChoirSettings, ChoirSong } from './pages/choir/Choir'
+import { ChoirAccess, ChoirAudit, ChoirLayout, ChoirLibrary, ChoirPatrons, ChoirSections, ChoirSettings, ChoirSong } from './pages/choir/Choir'
 import { CalendarPage, EventPage, ProgrammePage, ProgrammesPage } from './pages/choir/Calendar'
 import { AttendancePage, RegisterPage } from './pages/choir/Attendance'
 import { LeadershipPage } from './pages/choir/Leadership'
 import { AssetsPage, CoursePage, TrainingPage } from './pages/choir/Assets'
 import { FinancePage } from './pages/choir/Finance'
+import { DashboardPage, ReportsPage } from './pages/choir/Reports'
+import { AdminSystem } from './pages/admin/System'
 import { WelfareCasePage, WelfarePage } from './pages/choir/Welfare'
 import { DocumentPage, DocumentsPage, MeetingPage, MeetingsPage } from './pages/choir/Meetings'
 import { AnnouncementsPage, NotificationsPage } from './pages/choir/Notices'
@@ -18,7 +20,7 @@ import { MemberDetailPage, MemberImportPage, MembersPage } from './pages/choir/M
 import { ApplicationsPage, JoinChoirPage, JoinListPage, MyMembershipPage } from './pages/choir/People'
 import { Account, Home } from './pages/Home'
 import Landing from './pages/Landing'
-import { OrgAccess, OrgAudit, OrgChoirs, OrgLayout, OrgOverview, OrgPatrons } from './pages/org/Org'
+import { OrgAccess, OrgAudit, OrgChoirs, OrgLayout, OrgOverview, OrgPatrons, OrgReports } from './pages/org/Org'
 
 /** Signed-in area: waits for the session and the person's access before showing anything. */
 function RequireAuth({ children }: { children: ReactNode }) {
@@ -82,6 +84,7 @@ export default function App() {
         <Route path="access" element={<AdminAccess />} />
         <Route path="settings" element={<AdminSettings />} />
         <Route path="audit" element={<AdminAudit />} />
+        <Route path="system" element={<AdminSystem />} />
       </Route>
       <Route path="/app/o/:orgId" element={<RequireAuth><OrgLayout /></RequireAuth>}>
         <Route index element={<OrgOverview />} />
@@ -89,9 +92,11 @@ export default function App() {
         <Route path="patrons" element={<OrgPatrons />} />
         <Route path="access" element={<OrgAccess />} />
         <Route path="audit" element={<OrgAudit />} />
+        <Route path="reports" element={<OrgReports />} />
       </Route>
       <Route path="/app/c/:choirId" element={<RequireAuth><ChoirLayout /></RequireAuth>}>
-        <Route index element={<ChoirDashboard />} />
+        <Route index element={<DashboardPage />} />
+        <Route path="reports" element={<ReportsPage />} />
         <Route path="sections" element={<ChoirSections />} />
         <Route path="me" element={<MyMembershipPage />} />
         <Route path="members" element={<MembersPage />} />
