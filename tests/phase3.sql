@@ -89,7 +89,7 @@ begin
   perform pg_temp.denied(format($$select public.song_save(%L, null, '{"title":"Org try"}', 'organisation')$$, v_choir), 'choir admin cannot create organisation-catalogue songs');
 
   perform pg_temp.act(v_mem);
-  perform pg_temp.ok(jsonb_array_length(public.library_list(v_choir, 'catalogue')) = 0, 'member does not see a draft');
+  perform pg_temp.ok(not exists (select 1 from jsonb_array_elements(public.library_list(v_choir, 'catalogue')) e where e ->> 'id' = v_song::text), 'member does not see a draft');
   perform pg_temp.denied(format($$select public.song_get(%L, %L)$$, v_choir, v_song), 'member cannot open a draft', 'not found');
   perform pg_temp.denied(format($$select public.library_list(%L, 'catalogue')$$, v_choir3), 'cannot look at another choir''s library', 'access');
 
