@@ -202,6 +202,15 @@ begin
   perform pg_temp.act(v_c3);
   perform pg_temp.denied(format($$select public.finance_summary(%L)$$, v_choir), 'another organisation sees nothing of the books');
 
+  -- export
+  perform pg_temp.act(v_tre);
+  perform pg_temp.ok(jsonb_array_length(public.finance_export(v_choir) -> 'rows') >= 5 and not (public.finance_export(v_choir) ? 'denied'), 'the treasurer exports the books');
+  perform pg_temp.act(v_sec);
+  perform pg_temp.ok((public.finance_export(v_choir) ->> 'denied')::boolean, 'the secretary is refused');
+  perform pg_temp.admin();
+  perform pg_temp.ok(exists (select 1 from public.audit_log where action = 'finance.export' and outcome = 'denied' and actor_id = v_sec)
+    and exists (select 1 from public.audit_log where action = 'finance.export' and outcome = 'success' and actor_id = v_tre), 'every export and refusal is recorded');
+
   -- ---------------------------------------------------------------- welfare
   perform pg_temp.act(v_wo);
   v_j := public.welfare_create(v_choir, jsonb_build_object('subject_membership_id', v_m1, 'case_type', 'Bereavement', 'summary', 'Loss of a parent, needs support'));
