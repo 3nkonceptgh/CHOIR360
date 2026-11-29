@@ -58,6 +58,10 @@ export function ChoirLayout() {
   items.push({ to: `${base}/leadership`, label: 'Leadership' })
   items.push({ to: `${base}/library`, label: 'Music library' })
   if (can('patrons.view')) items.push({ to: `${base}/patrons`, label: 'Patrons' })
+  if (access.membership_id || ['finance.view', 'finance.record', 'finance.approve', 'finance.manage_budgets', 'patrons.view_support_records'].some((k) => can(k))) items.push({ to: `${base}/finance`, label: 'Finance' })
+  if (['welfare.view_assigned', 'welfare.create', 'welfare.manage', 'welfare.approve_support'].some((k) => can(k))) items.push({ to: `${base}/welfare`, label: 'Welfare' })
+  if (can('assets.view') || can('assets.manage')) items.push({ to: `${base}/assets`, label: 'Assets' })
+  items.push({ to: `${base}/training`, label: 'Training' })
   const admin: NavItem[] = []
   if (anySection('members.view') || can('sections.manage')) admin.push({ to: `${base}/sections`, label: 'Sections' })
   if (can('roles.view')) admin.push({ to: `${base}/access`, label: 'Roles and access' })

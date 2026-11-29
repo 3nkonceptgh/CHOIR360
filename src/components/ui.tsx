@@ -225,7 +225,7 @@ export const Td = ({ children, className }: { children?: ReactNode; className?: 
 
 export function Tabs<T extends string>({ value, onChange, tabs }: { value: T; onChange: (v: T) => void; tabs: { value: T; label: string }[] }) {
   return (
-    <div role="tablist" className="mb-5 flex gap-1 border-b border-night/10">
+    <div role="tablist" className="mb-5 flex max-w-full gap-1 overflow-x-auto overflow-y-hidden border-b border-night/10">
       {tabs.map((t) => (
         <button
           key={t.value}
@@ -233,7 +233,7 @@ export function Tabs<T extends string>({ value, onChange, tabs }: { value: T; on
           role="tab"
           aria-selected={value === t.value}
           onClick={() => onChange(t.value)}
-          className={cx('-mb-px border-b-2 px-4 py-2 text-sm font-semibold', value === t.value ? 'border-accent text-night' : 'border-transparent text-night/55 hover:text-night')}
+          className={cx('-mb-px shrink-0 whitespace-nowrap border-b-2 px-4 py-2 text-sm font-semibold', value === t.value ? 'border-accent text-night' : 'border-transparent text-night/55 hover:text-night')}
         >
           {t.label}
         </button>

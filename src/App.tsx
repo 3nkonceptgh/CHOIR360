@@ -9,6 +9,9 @@ import { ChoirAccess, ChoirAudit, ChoirDashboard, ChoirLayout, ChoirLibrary, Cho
 import { CalendarPage, EventPage, ProgrammePage, ProgrammesPage } from './pages/choir/Calendar'
 import { AttendancePage, RegisterPage } from './pages/choir/Attendance'
 import { LeadershipPage } from './pages/choir/Leadership'
+import { AssetsPage, CoursePage, TrainingPage } from './pages/choir/Assets'
+import { FinancePage } from './pages/choir/Finance'
+import { WelfareCasePage, WelfarePage } from './pages/choir/Welfare'
 import { DocumentPage, DocumentsPage, MeetingPage, MeetingsPage } from './pages/choir/Meetings'
 import { AnnouncementsPage, NotificationsPage } from './pages/choir/Notices'
 import { MemberDetailPage, MemberImportPage, MembersPage } from './pages/choir/Members'
@@ -107,6 +110,12 @@ export default function App() {
         <Route path="calendar/:eventId" element={<EventPage />} />
         <Route path="programmes" element={<ProgrammesPage />} />
         <Route path="programmes/:programmeId" element={<ProgrammePage />} />
+        <Route path="finance" element={<FinancePage />} />
+        <Route path="welfare" element={<WelfarePage />} />
+        <Route path="welfare/:caseId" element={<WelfareCasePage />} />
+        <Route path="assets" element={<AssetsPage />} />
+        <Route path="training" element={<TrainingPage />} />
+        <Route path="training/:courseId" element={<CoursePage />} />
         <Route path="patrons" element={<ChoirPatrons />} />
         <Route path="library" element={<ChoirLibrary />} />
         <Route path="library/:songId" element={<ChoirSong />} />

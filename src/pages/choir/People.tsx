@@ -10,6 +10,8 @@ import { useSession } from '../../lib/session'
 import { supabase } from '../../lib/supabase'
 import { useChoir } from './Choir'
 import type { Member } from './Members'
+import { MyItemsCard } from './Assets'
+import { StatementCard } from './Finance'
 
 type Application = {
   id: string; choir_id: string; user_id: string; full_name: string; email: string; phone: string; gender: string; date_of_birth: string | null
@@ -197,6 +199,8 @@ export function MyMembershipPage() {
             <div><Button type="submit" busy={busy}>Save</Button></div>
           </form>
         </Card>
+        <div className="lg:col-span-2"><StatementCard /></div>
+        <MyItemsCard />
       </div>
     </>
   )
