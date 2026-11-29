@@ -15,7 +15,7 @@ type Reg = { id: string; event_id: string; event_title: string; event_date: stri
 type Absence = { id: string; membership_id: string; member_name: string; start_date: string; end_date: string; reason: string; status: string; reviewed_by_name: string; review_note: string; created_at: string }
 
 export function AttendancePage() {
-  const { choir, can, access } = useChoir()
+  const { can, access } = useChoir()
   const anySection = (k: string) => can(k) || Object.values(access.section_perms).some((l) => l.includes(k))
   const reader = anySection('attendance.view') || anySection('attendance.mark')
   const tabs: { value: string; label: string }[] = []
@@ -33,7 +33,6 @@ export function AttendancePage() {
       {tab === 'mine' && <MyAttendance />}
       {tab === 'absence' && <Absences />}
       {tab === 'report' && <Report />}
-      <p className="sr-only">{choir.name}</p>
     </>
   )
 }
