@@ -175,8 +175,13 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
   return (
     <dialog
       ref={ref}
-      onClose={onClose}
+      // A dialog opened from inside this one closes too; its events bubble through React,
+      // so only react to events from this dialog itself.
+      onClose={(e) => {
+        if (e.target === e.currentTarget) onClose()
+      }}
       onCancel={(e) => {
+        if (e.target !== e.currentTarget) return
         e.preventDefault()
         onClose()
       }}
